@@ -163,12 +163,20 @@ const AuctionManagement = () => {
       render: (text, record) => {
         return (
           <button
+            // Automatic refunds exist only for Stripe payments
             disabled={
-              record?.actionRefund !== "paid" || record?.status === "completed"
+              record?.actionRefund !== "paid" ||
+              record?.status === "completed" ||
+              record?.paymentMethod !== "Stripe"
+            }
+            title={
+              record?.actionRefund === "paid" && record?.paymentMethod !== "Stripe"
+                ? "Only Stripe payments can be refunded from here"
+                : undefined
             }
             onClick={() => handleRefund(record)}
             className={`border rounded-full text-center px-5 py-1 
-    ${record?.actionRefund === "paid" && record?.status !== "completed"
+    ${record?.actionRefund === "paid" && record?.status !== "completed" && record?.paymentMethod === "Stripe"
                 ? "text-red-500 cursor-pointer border-red-500"
                 : "text-gray-600 border-gray-600 cursor-not-allowed"
               }`}
@@ -402,8 +410,8 @@ const AuctionManagement = () => {
               defaultValue={"dec"}
               onChange={handleShowOrder}
               options={[
-                { value: "dec", label: "Ascending" },
-                { value: "asc", label: "Descending" },
+                { value: "dec", label: "Descending" },
+                { value: "asc", label: "Ascending" },
               ]}
             />
           </div>

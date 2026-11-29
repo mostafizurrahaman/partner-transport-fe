@@ -35,6 +35,7 @@ const FileClaim = () => {
     searchTerm,
     claimType: claimTypeFilter !== 'all' ? claimTypeFilter : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
+    date: selectedDate || undefined,
     page
   });
   const [updateClaimedStatus] = useUpdateClaimedStatusMutation()
@@ -69,27 +70,21 @@ const FileClaim = () => {
     })),
   ];
 
+  // Date filter is applied by the server, so pagination stays correct
   const rawClaimsList = getAllFileClaim?.data?.data || []
 
-  // Client-side date filter if selected
-  const filteredClaims = rawClaimsList.filter((item) => {
-    if (!selectedDate) return true
-    return item?.createdAt?.split('T')[0] === selectedDate
-  })
+  const formattedTableData = rawClaimsList.map((file, i) => {
+    // The claimant is whoever filed the claim (file.user, populated by userType);
+    // the claim is against the other party of the service.
+    const filedByPartner = (file?.filedByRole || (file?.userType === 'Partner' ? 'PARTNER' : 'USER')) === 'PARTNER';
+    const otherParty = filedByPartner ? file?.serviceId?.user : file?.serviceId?.confirmedPartner;
 
-  const formattedTableData = filteredClaims.map((file, i) => {
-    const claimantName = file?.serviceId?.mainService === 'move'
-      ? (file?.user?.name || file?.name)
-      : (file?.serviceId?.confirmedPartner?.name || file?.name);
-
-    const rawClaimantAvatar = file?.user?.profile_image || file?.serviceId?.user?.profile_image;
+    const claimantName = file?.user?.name || file?.name;
+    const rawClaimantAvatar = file?.user?.profile_image;
     const claimantAvatar = rawClaimantAvatar ? getFullImageUrl(rawClaimantAvatar) : null;
 
-    const againstName = file?.serviceId?.mainService === 'move'
-      ? file?.serviceId?.confirmedPartner?.name
-      : file?.serviceId?.user?.name;
-
-    const rawAgainstAvatar = file?.serviceId?.confirmedPartner?.profile_image || file?.serviceId?.user?.profile_image;
+    const againstName = otherParty?.name;
+    const rawAgainstAvatar = otherParty?.profile_image;
     const againstAvatar = rawAgainstAvatar ? getFullImageUrl(rawAgainstAvatar) : null;
 
     // Ensure evidence is always an array of string paths
@@ -109,7 +104,7 @@ const FileClaim = () => {
       claimType: file?.claimType || "OTHER",
       isDuringActiveService: file?.isDuringActiveService,
       userName: claimantName || "Unknown",
-      userType: file?.userType || (file?.serviceId?.mainService === 'move' ? 'User' : 'Partner'),
+      userType: filedByPartner ? 'Partner' : 'User',
       userAvatar: claimantAvatar ? <img src={claimantAvatar} alt="Avatar" /> : <img src={user2} alt="Avatar" />,
       complain: file?.description?.slice(0, 32) + (file?.description?.length > 32 ? "..." : ""),
       fullDescription: file?.description,
@@ -273,18 +268,20 @@ const FileClaim = () => {
             />
           </Tooltip>
 
-          {/* Record Final Decision */}
-          <Tooltip title="Record Final Decision (Feature 11)">
-            <Button
-              size="small"
-              onClick={() => {
-                setSelectedClaimForResolve(record);
-                setOpenResolveModal(true);
-              }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
-              icon={<CheckCircleOutlined />}
-            />
-          </Tooltip>
+          {/* Record Final Decision: locked once money has moved (re-saving would allow a second execute) */}
+          {!record.finalDecision?.executed && (
+            <Tooltip title="Record Final Decision (Feature 11)">
+              <Button
+                size="small"
+                onClick={() => {
+                  setSelectedClaimForResolve(record);
+                  setOpenResolveModal(true);
+                }}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                icon={<CheckCircleOutlined />}
+              />
+            </Tooltip>
+          )}
 
           {/* Execute money decision (refund / penalty) after admin confirmation */}
           {record.finalDecision?.executed ? (
@@ -296,7 +293,7 @@ const FileClaim = () => {
               // The backend converts it to the currency Stripe charged (MXN/USD) before refunding.
               <Popconfirm
                 title="Move money now?"
-                description={`This will ${record.finalDecision.resolutionType === 'REFUND' ? 'refund' : 'apply a penalty of'} $${record.finalDecision.penaltyOrRefundAmount}. This cannot be undone.`}
+                description={`This will ${record.finalDecision.resolutionType === 'REFUND' ? 'refund' : 'apply a penalty of'} ${record.finalDecision.penaltyOrRefundAmount} USD. This cannot be undone.`}
                 okText="Yes, execute"
                 cancelText="Cancel"
                 onConfirm={async () => {
@@ -352,7 +349,10 @@ const FileClaim = () => {
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by User, Partner, Order ID..."
             className="w-full pl-9 pr-4 py-1.5 rounded-lg border border-gray-300 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
@@ -479,7 +479,10 @@ const FileClaim = () => {
       <ComplainDetailsModal
         openComplainModal={openComplainModal}
         setOpenComplainModal={setOpenComplainModal}
-        complainDetails={complainDetails}
+        // Use the row from the latest list data so new admin notes / status show without reopening
+        complainDetails={
+          formattedTableData.find((r) => r.complainId === complainDetails?.complainId) || complainDetails
+        }
         onOpenResolveModal={(c) => {
           setSelectedClaimForResolve(c);
           setOpenResolveModal(true);

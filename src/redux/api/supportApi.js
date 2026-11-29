@@ -3,9 +3,10 @@ import { baseApi } from "./baseApi";
 const supportApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllFileClaim: builder.query({
-      query: ({ searchTerm = "", page = 1, limit = 10, claimType, status }) => {
+      query: ({ searchTerm = "", page = 1, limit = 10, claimType, status, date }) => {
         let params = new URLSearchParams({ page, limit });
         if (searchTerm) params.append("searchTerm", searchTerm);
+        if (date) params.append("date", date);
         if (claimType && claimType !== "all") params.append("claimType", claimType);
         if (status && status !== "all") params.append("status", status);
         return {

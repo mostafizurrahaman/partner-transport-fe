@@ -17,7 +17,9 @@ const variableManagementApi = baseApi.injectEndpoints({
                     method : "PATCH",
                     body : data
                 }
-            }
+            },
+            // Refresh the exchange rate etc. everywhere it is shown (auction, transactions, partners)
+            invalidatesTags : ['variables']
         }),
         getConversationMessage: builder.query({
             query: (searchTerm) => {

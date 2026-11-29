@@ -65,6 +65,7 @@ const auctionManagement = baseApi.injectEndpoints({
                     method: 'GET',
                 };
             },
+            providesTags: ['auction'],
         }),
         getAllCategory: builder.query({
             query: ({ auctionStatus, itemType }) => {
@@ -97,20 +98,18 @@ const auctionManagement = baseApi.injectEndpoints({
                 }
             }
         }),
+        // Only Stripe refunds exist on the backend (/payment/stripe/refund_pay).
+        // Other payment methods must be refunded manually, so the button is disabled for them.
         refund : builder.mutation({
-            query : ({paymentMethod, data })=>{
-                let url;
-                if(paymentMethod === "Stripe"){
-                    url = '/payment/stripe/refund_pay'
-                }else{
-                    url  = '/payment/paypal/refund_pay'
-                }
+            query : ({ data })=>{
                 return {
-                    url ,
+                    url : '/payment/stripe/refund_pay',
                     method :  'PATCH',
                     body : data
                 }
-            }
+            },
+            // Reload the list so the row shows "refunded" and the button can't be pressed twice
+            invalidatesTags: ['auction'],
         })
     })
 })

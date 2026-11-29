@@ -72,19 +72,20 @@ const Transaction = () => {
     // {
     //   title: "Category", dataIndex: 'category', key: 'category'
     // },
+    // transaction.amount is the amount of this transaction (payment incl. markup, refund or fine), stored in USD
     {
-      title: "Win Bid (USD)", dataIndex: 'winBid', key: 'winBid',
+      title: "Amount (USD)", dataIndex: 'winBid', key: 'amountUsd',
       render: (text, record) => {
         return (
-          <p>{record?.winBid} USD</p>
+          <p>{Number(record?.winBid || 0).toFixed(2)} USD</p>
         )
       }
     },
     {
-      title: "Win Bid (MXN)", dataIndex: 'winBid', key: 'winBid',
+      title: "Amount (MXN)", dataIndex: 'winBid', key: 'amountMxn',
       render: (text, record) => {
         return (
-          <p>{(record?.winBid * perDollarMexicanPeso).toFixed(2)} MXN</p>
+          <p>{(Number(record?.winBid || 0) * Number(perDollarMexicanPeso || 0)).toFixed(2)} MXN</p>
         )
       }
     },

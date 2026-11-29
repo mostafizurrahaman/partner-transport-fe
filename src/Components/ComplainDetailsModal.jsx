@@ -106,6 +106,23 @@ const ComplainDetailsModal = ({
           </div>
         </div>
 
+        {/* Contest from the other party (shown so the admin hears both sides before deciding) */}
+        {complainDetails?.rawItem?.contest?.reason && (
+          <div className='mb-4'>
+            <p className='font-semibold text-sm text-gray-800 mb-1.5'>
+              Contested by {complainDetails.rawItem.contest.byRole === 'PARTNER' ? 'Partner' : 'User'}
+              {complainDetails.rawItem.contest.createdAt && (
+                <span className='font-normal text-xs text-gray-500 ml-2'>
+                  {new Date(complainDetails.rawItem.contest.createdAt).toLocaleString()}
+                </span>
+              )}
+            </p>
+            <div className='p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-gray-700 leading-relaxed whitespace-pre-wrap'>
+              {complainDetails.rawItem.contest.reason}
+            </div>
+          </div>
+        )}
+
         {/* Evidence Photos */}
         {(() => {
           const evidenceList = Array.isArray(complainDetails?.evidence)
@@ -148,7 +165,8 @@ const ComplainDetailsModal = ({
             </div>
             {complainDetails.finalDecision.penaltyOrRefundAmount > 0 && (
               <p className='text-sm text-emerald-700 mt-1 font-semibold'>
-                Financial Amount: ${complainDetails.finalDecision.penaltyOrRefundAmount}
+                Financial Amount: {complainDetails.finalDecision.penaltyOrRefundAmount} USD
+                {complainDetails.finalDecision.executed ? ' (executed)' : ''}
               </p>
             )}
             <p className='text-xs text-emerald-700 mt-2 bg-white/70 p-2.5 rounded border border-emerald-100'>
@@ -215,7 +233,7 @@ const ComplainDetailsModal = ({
             Close
           </button>
 
-          {onOpenResolveModal && (
+          {onOpenResolveModal && !complainDetails?.finalDecision?.executed && (
             <button
               type='button'
               onClick={() => {

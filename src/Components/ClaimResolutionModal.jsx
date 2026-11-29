@@ -69,13 +69,14 @@ const ClaimResolutionModal = ({ open, onCancel, claim }) => {
           </Form.Item>
 
           <Form.Item
-            label="Financial Amount (Refund / Penalty $)"
+            label="Financial Amount in USD (Refund / Penalty)"
             name="penaltyOrRefundAmount"
+            extra="Enter USD (same as Win Bid USD). The refund is sent in the currency the customer paid."
           >
             <InputNumber
               min={0}
               style={{ width: "100%" }}
-              addonBefore="$"
+              addonBefore="USD"
               placeholder="0.00"
             />
           </Form.Item>

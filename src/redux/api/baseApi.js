@@ -20,6 +20,13 @@ const baseQuery = fetchBaseQuery({
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQuery,
+  // Every cache tag used by providesTags / invalidatesTags in the feature APIs
+  tagTypes: [
+    "admin", "auction", "bankTransfer", "category", "consentEvidence", "fileClaim",
+    "getAdmin", "legalDoc", "notification", "partner", "partnerApproved",
+    "partnerContract", "partnerRatings", "privacy", "reply", "terms",
+    "traceability", "userManagement", "variables",
+  ],
   endpoints: () => ({}),
 });
 // Active backend URL
