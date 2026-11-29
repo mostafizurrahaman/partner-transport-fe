@@ -1,14 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../Pages/MainLayout/MainLayout";
 import App from "../App";
-import DeliveryDetails from "../Pages/DeliveryDetails/DeliveryDetails";
 import Transaction from "../Pages/Transaction/Transaction";
 import UserManagement from "../Pages/UserManagement/UserMangment";
 import Profile from "../Pages/Profile/Profile";
 import TremsCondition from "../Pages/TremsCondition/TremsCondition";
 import PrivacyPolicy from "../Pages/PrivacyPolicy/PrivacyPolicy";
-import Drivers from "../Pages/Drivers/Drivers";
-import FAQ from "../Pages/FAQ/FAQ";
 import ProfileUpdatePage from "../Pages/ProfileUpdatePage/ProfileUpdatePage";
 import Login from "../Pages/Login/Login";
 import ForgetPassword from "../Pages/ForgetPassword/ForgetPassword";
@@ -21,7 +18,6 @@ import PartnerManagement from "../Pages/PartnerManagement/PartnerManagement";
 import CategoryManagement from "../Pages/CategoryManagement/CategoryManagement";
 import VariableManagement from "../Pages/VariableManagement/VariableManagement";
 import ReviewConversation from "../Pages/ReviewConversation/ReviewConversation";
-import BankTransfer from "../Pages/BankTransfer/BankTransfer";
 import MakeAdmin from "../Pages/MakeAdmin/MakeAdmin";
 import PartnerDetails from "../Pages/PartnerDetails/PartnerDetails";
 import TransactionDetails from "../Pages/TransactionDetails/TransactionDetails";
@@ -48,13 +44,12 @@ export const router = createBrowserRouter([
             <MainLayout />
          </PrivateRoutes>,
         children: [
+            // Removed unlinked demo routes (/drivers, /delivery-details, /faq showed
+            // hard-coded mock data; /bank-transfer called a /payment/withdraw API that
+            // does not exist). The page files are kept in src/Pages for reference.
             {
                 path: '/',
                 element: <App />
-            },
-            {
-                path: '/delivery-details',
-                element: <DeliveryDetails />
             },
             {
                 path: '/auction-management',
@@ -126,17 +121,8 @@ export const router = createBrowserRouter([
                 element: <ActivityLog/>
             },
             {
-                path: '/bank-transfer',
-                element: <BankTransfer />
-            },
-            {
                 path: '/make-admin',
                 element: <MakeAdmin />
-            },
-           
-            {
-                path: '/drivers',
-                element: <Drivers />
             },
             {
                 path: '/profile',
@@ -145,10 +131,6 @@ export const router = createBrowserRouter([
             {
                 path: '/terms-condition',
                 element: <TremsCondition />
-            },
-            {
-                path: '/faq',
-                element: <FAQ />
             },
             {
                 path: '/profile-update-request',

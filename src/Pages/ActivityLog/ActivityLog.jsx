@@ -44,7 +44,8 @@ const ActivityLog = () => {
             {
                 key: i + 1,
                 id: activity?._id,
-                timestamp: activity?.time,
+                // Show the day as well as the time (the API stores them separately)
+                timestamp: [activity?.date, activity?.time].filter(Boolean).join(' '),
                 ids: activity?.id,
                 admin: { name: activity?.admin?.name, avatar: activity?.admin?.profile_image },
                 name: activity?.admin?.name,
@@ -57,23 +58,28 @@ const ActivityLog = () => {
     })
 
     /** item category and status search functionality */
+    // Every filter resets to page 1; clearing a select (allowClear) passes undefined
     const handleChange = (value) => {
-        setAdminName(value)
+        setAdminName(value || '')
+        setPage(1)
 
     }
     // Filter data by date function
     const handleDateChange = (date, dateString) => {
-        setDate(dateString);
+        setDate(dateString || '');
+        setPage(1)
     }
 
     // Filter data by action functionality
     const handleAction = (value) => {
-        setActionType(value)
+        setActionType(value || '')
+        setPage(1)
     }
 
     // Filter result 
     const handleResult = (value) => {
-        setStatus(value)
+        setStatus(value || '')
+        setPage(1)
     }
 
 
@@ -87,7 +93,7 @@ const ActivityLog = () => {
                     <div className="relative">
                         <input
                             type="text"
-                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onChange={(e) => { setSearchTerm(e.target.value); setPage(1) }}
                             placeholder="Search here..."
                             className="w-full pl-10 pr-4 py-1 rounded-md border border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-1 "
                         />
@@ -98,8 +104,8 @@ const ActivityLog = () => {
                     </div>
                 </div>
             </div>
-            <div className='flex justify-between items-center'>
-                <div className='flex gap-5'>
+            <div className='flex justify-between items-end flex-wrap gap-4'>
+                <div className='flex gap-5 flex-wrap'>
                     <div>
                         <p className='mb-2'>Date</p>
                         <DatePicker onChange={handleDateChange} />
@@ -108,7 +114,8 @@ const ActivityLog = () => {
                     <div>
                         <p className='mb-2'>Admin Name</p>
                         <Select
-                            defaultValue="Select Admin"
+                            placeholder="Select Admin"
+                            allowClear
                             style={{ width: 200 }}
                             onChange={handleChange}
                             options={selectAdmin}
@@ -117,11 +124,13 @@ const ActivityLog = () => {
                     <div>
                         <p className='mb-2'>Action Type</p>
                         <Select
-                            defaultValue="Select Action"
+                            placeholder="Select Action"
+                            allowClear
                             style={{ width: 200 }}
                             onChange={handleAction}
                             options={[
                                 { value: 'Create', label: 'Create' },
+                                { value: 'Update', label: 'Update' },
                                 { value: 'Refund', label: 'Refund' },
                                 { value: 'Withdraw', label: 'Withdraw' },
                                 { value: 'Delete', label: 'Delete' },
@@ -132,12 +141,14 @@ const ActivityLog = () => {
                     <div>
                         <p className='mb-2'>Result</p>
                         <Select
-                            defaultValue="Select result"
+                            placeholder="Select result"
+                            allowClear
                             style={{ width: 200 }}
                             onChange={handleResult}
                             options={[
                                 { value: 'Success', label: 'Success' },
                                 { value: 'Error', label: 'Error' },
+                                { value: 'Warning', label: 'Warning' },
                             ]}
                         />
                     </div>

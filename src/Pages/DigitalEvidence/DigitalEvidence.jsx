@@ -60,6 +60,9 @@ const DigitalEvidence = () => {
     INVOICE_REQUESTED: { label: "Invoice Requested", color: "orange" },
     CLAIM_SUBMITTED: { label: "Claim Submitted", color: "magenta" },
     CLAIM_RESOLVED: { label: "Claim Resolved", color: "geekblue" },
+    CLAIM_CONTESTED: { label: "Claim Contested", color: "gold" },
+    CLAIM_STATUS_CHANGED: { label: "Claim Status Changed", color: "blue" },
+    CLAIM_DECISION_EXECUTED: { label: "Claim Decision Executed", color: "green" },
     SERVICE_CANCELLED: { label: "Service Cancelled", color: "red" },
     SERVICE_RESUMED: { label: "Service Resumed", color: "lime" },
   };
@@ -206,7 +209,7 @@ const DigitalEvidence = () => {
       title: "IP Address",
       dataIndex: "ipAddress",
       key: "ipAddress",
-      render: (ip) => <span className="font-mono text-xs text-gray-500">{ip || "0.0.0.0"}</span>,
+      render: (ip) => <span className="font-mono text-xs text-gray-500">{ip || "Not recorded"}</span>,
       width: 110,
     },
     {
@@ -225,15 +228,18 @@ const DigitalEvidence = () => {
   // CSV Preparation (the list is at data.data, same as the table below;
   // data itself is { meta, data } and calling .map on it crashed the page)
   const traceRows = Array.isArray(traceData?.data?.data) ? traceData.data.data : [];
+  // react-csv wraps each cell in quotes but does not escape quotes inside it,
+  // so JSON metadata split into extra columns. Double them per RFC 4180.
+  const csvCell = (v) => (v == null ? "" : String(v).replace(/"/g, '""'));
   const csvTraceData = traceRows.map((t) => ({
     Timestamp: new Date(t.createdAt).toISOString(),
-    ActorEmail: t.actorEmail,
-    ActorRole: t.actorRole,
-    ActionType: t.actionType,
-    TargetEntity: t.targetEntity,
-    TargetId: t.targetId,
-    IPAddress: t.ipAddress,
-    Metadata: JSON.stringify(t.metaData || {}),
+    ActorEmail: csvCell(t.actorEmail),
+    ActorRole: csvCell(t.actorRole),
+    ActionType: csvCell(actionConfig[t.actionType]?.label || t.actionType),
+    TargetEntity: csvCell(t.targetEntity),
+    TargetId: csvCell(t.targetId),
+    IPAddress: csvCell(t.ipAddress || "Not recorded"),
+    Metadata: csvCell(JSON.stringify(t.metaData || {})),
   }));
 
   return (
@@ -363,6 +369,9 @@ const DigitalEvidence = () => {
                     { value: "INVOICE_REQUESTED", label: "Invoice Request" },
                     { value: "CLAIM_SUBMITTED", label: "Claim Submission" },
                     { value: "CLAIM_RESOLVED", label: "Claim Resolution" },
+                    { value: "CLAIM_CONTESTED", label: "Claim Contest" },
+                    { value: "CLAIM_STATUS_CHANGED", label: "Claim Status Change" },
+                    { value: "CLAIM_DECISION_EXECUTED", label: "Claim Decision Execution" },
                     { value: "SERVICE_CANCELLED", label: "Service Cancellation" },
                     { value: "SERVICE_RESUMED", label: "Service Resumption" },
                   ]}

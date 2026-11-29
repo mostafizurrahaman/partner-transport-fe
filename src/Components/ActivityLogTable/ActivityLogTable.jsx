@@ -12,7 +12,8 @@ const ActivityLogTable = ({ dataSource, setPage, metaData }) => {
             title: "Timestamp",
             dataIndex: "timestamp",
             key: "timestamp",
-            width: "20%",
+            width: "14%",
+            render: (t) => <span className="whitespace-nowrap text-gray-700">{t}</span>,
         },
         {
             title: "ID",
@@ -28,7 +29,7 @@ const ActivityLogTable = ({ dataSource, setPage, metaData }) => {
             render: (admin) => (
                 <div style={{ display: "flex", alignItems: "center" }}>
                     <img src={admin.avatar || DEFAULT_AVATAR} className="h-9 w-9 rounded-full object-cover shrink-0" style={{ marginRight: 10 }} alt="" />
-                    {admin.name}
+                    <span className="whitespace-nowrap">{admin.name}</span>
                 </div>
             ),
         },
@@ -84,10 +85,12 @@ const ActivityLogTable = ({ dataSource, setPage, metaData }) => {
                     columns={columns}
                     pagination={false}
                     bordered={false}
+                    scroll={{ x: 'max-content' }}
                 />
                 <div className='flex justify-center mt-2'>
                     <Pagination
                         onChange={(page) => setPage(page)}
+                        current={metaData?.page || 1}
                         pageSize={metaData?.limit}
                         total={metaData?.total}
                         showSizeChanger={false}

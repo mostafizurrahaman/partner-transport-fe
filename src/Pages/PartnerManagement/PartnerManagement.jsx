@@ -131,10 +131,10 @@ const PartnerManagement = () => {
             <img
               src={record?.img}
               onError={avatarFallback}
-              className="w-[40px] h-[40px] rounded-[8px]"
+              className="w-[40px] h-[40px] rounded-[8px] object-cover shrink-0"
               alt=""
             />
-            <p className="font-medium">{record?.name}</p>
+            <p className="font-medium whitespace-nowrap">{record?.name}</p>
           </div>
         );
       },
@@ -144,7 +144,7 @@ const PartnerManagement = () => {
       dataIndex: "rating",
       key: "rating",
       render: (r) => (
-        <span className="font-bold text-xs text-yellow-600 bg-yellow-50 px-2 py-0.5 rounded border border-yellow-200">
+        <span className="whitespace-nowrap font-bold text-xs text-yellow-600 bg-yellow-50 px-2 py-0.5 rounded border border-yellow-200">
           ★ {r || "0.0"}
         </span>
       ),
@@ -287,7 +287,7 @@ const PartnerManagement = () => {
 
       {/* User Management table */}
       <div className='mt-5'>
-        {isLoading ? <Loading type="table" /> : <Table dataSource={formattedTable} columns={columns} className="custom-pagination" pagination={false} />}
+        {isLoading ? <Loading type="table" /> : <Table dataSource={formattedTable} columns={columns} className="custom-pagination" pagination={false} scroll={{ x: "max-content" }} />}
         <div className='flex items-center justify-center py-2'>
           <Pagination
             onChange={(page) => setPage(page)}

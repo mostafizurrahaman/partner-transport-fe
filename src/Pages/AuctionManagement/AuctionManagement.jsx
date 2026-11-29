@@ -386,14 +386,14 @@ const AuctionManagement = () => {
               style={{ width: 200 }}
               onChange={handleStatus}
               options={[
-                { value: "", label: "all" },
-                { value: "pending", label: "pending" },
-                { value: "accepted", label: "accepted" },
-                { value: "rescheduled", label: "rescheduled" },
-                { value: "pick-up", label: "pick-up" },
-                { value: "in-progress", label: "in-progress" },
-                { value: "completed", label: "completed" },
-                { value: "cancel", label: "cancel" },
+                { value: "", label: "All" },
+                { value: "pending", label: "Pending" },
+                { value: "accepted", label: "Accepted" },
+                { value: "rescheduled", label: "Rescheduled" },
+                { value: "pick-up", label: "Pick-up" },
+                { value: "in-progress", label: "In Progress" },
+                { value: "completed", label: "Completed" },
+                { value: "cancel", label: "Cancelled" },
               ]}
             />
           </div>

@@ -143,7 +143,8 @@ const FileClaim = () => {
       title: <span className='whitespace-nowrap'>Date</span>,
       dataIndex: 'date',
       key: 'date',
-      width: 100,
+      width: 110,
+      render: (d) => <span className='whitespace-nowrap text-xs text-gray-700'>{d}</span>,
     },
     {
       title: <span className='whitespace-nowrap'>Claimant</span>,
@@ -152,7 +153,7 @@ const FileClaim = () => {
         <Space>
           <Avatar src={record.userAvatar} size={32} />
           <div>
-            <p className='font-medium text-xs text-gray-900'>{record.userName}</p>
+            <p className='font-medium text-xs text-gray-900 whitespace-nowrap'>{record.userName}</p>
             <Tag color={record.userType === 'Partner' ? 'purple' : 'cyan'} className='text-[10px] leading-tight px-1.5 py-0'>
               {record.userType}
             </Tag>
@@ -175,7 +176,7 @@ const FileClaim = () => {
       render: (_, record) => (
         <Space>
           <Avatar src={record.complainAgainstAvatar} size={28} />
-          <span className='text-xs text-gray-700'>{record.complainAgainst}</span>
+          <span className='text-xs text-gray-700 whitespace-nowrap'>{record.complainAgainst}</span>
         </Space>
       ),
     },
@@ -215,7 +216,10 @@ const FileClaim = () => {
             size="small"
             value={record.status}
             onChange={(value) => handleStatusChange(value, record.complainId)}
-            style={{ width: 125 }}
+            // Once a refund/penalty has been executed the outcome is final (backend enforces it too)
+            disabled={!!record.finalDecision?.executed}
+            popupMatchSelectWidth={false}
+            style={{ width: 140 }}
             options={[
               { value: 'pending', label: '🟡 Pending' },
               { value: 'in-progress', label: '🟠 In Progress' },
@@ -228,7 +232,7 @@ const FileClaim = () => {
           )}
         </div>
       ),
-      width: 135,
+      width: 150,
     },
     {
       title: <span className='whitespace-nowrap'>Final Outcome</span>,
@@ -242,8 +246,8 @@ const FileClaim = () => {
             DISMISSED: 'gray'
           };
           return (
-            <Tag color={colors[record.finalDecision.resolutionType] || 'default'} className='text-xs font-semibold'>
-              {record.finalDecision.resolutionType}
+            <Tag color={colors[record.finalDecision.resolutionType] || 'default'} className='text-xs font-semibold whitespace-nowrap'>
+              {String(record.finalDecision.resolutionType).replace(/_/g, ' ')}
             </Tag>
           );
         }
@@ -253,6 +257,8 @@ const FileClaim = () => {
     {
       title: <span className='whitespace-nowrap'>Actions</span>,
       key: 'actions',
+      // Pinned so Execute / Penalty stay visible without scrolling the table sideways
+      fixed: 'right',
       render: (_, record) => (
         <div className='flex items-center gap-1.5'>
           {/* View Details & Notes */}
