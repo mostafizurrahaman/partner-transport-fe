@@ -222,8 +222,10 @@ const DigitalEvidence = () => {
     },
   ];
 
-  // CSV Preparation
-  const csvTraceData = (traceData?.data || []).map((t) => ({
+  // CSV Preparation (the list is at data.data, same as the table below;
+  // data itself is { meta, data } and calling .map on it crashed the page)
+  const traceRows = Array.isArray(traceData?.data?.data) ? traceData.data.data : [];
+  const csvTraceData = traceRows.map((t) => ({
     Timestamp: new Date(t.createdAt).toISOString(),
     ActorEmail: t.actorEmail,
     ActorRole: t.actorRole,
