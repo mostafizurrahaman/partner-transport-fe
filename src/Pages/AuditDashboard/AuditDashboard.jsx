@@ -7,12 +7,13 @@ import MostCreateEventUserTable from '../../Components/MostCreateEventUserTable/
 import MostTaskCompleteAdminTable from '../../Components/MostTaskCompleteAdminTable/MostTaskCompleteAdminTable'
 import { useEventCreateRateQuery, useGetMostCreateUserQuery, useGetMostTaskCompletedAdminsQuery } from '../../redux/api/auditDashboardApi'
 import dayjs from 'dayjs';
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
+import { imageUrl, getAvatarUrl } from '../../redux/api/baseApi'
+import { CURRENT_YEAR, getYearOptions } from '../../utils/yearOptions';
 const AuditDashboard = () => {
 
     const currentMonth = dayjs().month() + 1;
     const [selectedMonth, setSelectedMonth] = useState(currentMonth);
-    const [year, setYear] = useState(2025)
+    const [year, setYear] = useState(CURRENT_YEAR)
     const handleMonthChange = (value) => {
         setSelectedMonth(value);
     };
@@ -58,7 +59,7 @@ const AuditDashboard = () => {
             {
                 key: user,
                 slNo: user?.adminId,
-                admin: { name: user?.name, avatar: getFullImageUrl(user?.image) },
+                admin: { name: user?.name, avatar: getAvatarUrl(user?.image) },
                 email: user?.email,
                 ticketsAttended: user?.ticketsAttended,
                 complaintsAttended: user?.complaintsAttended,
@@ -115,15 +116,10 @@ const AuditDashboard = () => {
                             options={monthOptions} 
                         />
                         <Select
-                            defaultValue="2025"
+                            value={year}
                             style={{ width: 80 }}
                             onChange={(value)=> setYear(value)}
-                            options={[
-                                { value: '2027', label: '2027' },
-                                { value: '2026', label: '2026' },
-                                { value: '2025', label: '2025' },
-                                { value: '2024', label: '2024' },
-                            ]}
+                            options={getYearOptions()}
                         />
                     </div>
                     <PieChart width={200} height={200} className='mx-auto'>

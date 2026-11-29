@@ -1,22 +1,27 @@
 import React from 'react'
 import Sidebar from '../../Components/Shared/Sidebar'
 import Header from '../../Components/Shared/Header'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 
 const MainLayout = () => {
-    return (
-        <div className="flex gap-0 bg-[#F2F2F2]">
-            {/* Sidebar */}
-            <div className="w-[300px] bg-[var(--primary-color)] h-screen overflow-y-scroll">
-                <Sidebar />
-            </div>
+    const { pathname } = useLocation()
 
-            {/* Right Side */}
-            <div className="w-full h-screen flex flex-col">
+    return (
+        <div className="flex gap-0 bg-[var(--bg-app)]">
+            {/* Sidebar (fixed width, never shrinks) */}
+            <aside className="w-[272px] shrink-0 bg-[var(--primary-color)] h-screen overflow-y-auto border-r border-white/5">
+                <Sidebar />
+            </aside>
+
+            {/* Right side */}
+            <div className="w-full min-w-0 h-screen flex flex-col">
                 <Header />
-                <div className="flex-1 overflow-y-scroll p-6 bg-[#F2F2F2] content-scroll">
-                    <Outlet />
-                </div>
+                <main className="flex-1 overflow-y-auto px-7 py-6 bg-[var(--bg-app)] content-scroll">
+                    {/* key = pathname so every page plays the enter animation */}
+                    <div key={pathname} className="page-enter">
+                        <Outlet />
+                    </div>
+                </main>
             </div>
         </div>
     )

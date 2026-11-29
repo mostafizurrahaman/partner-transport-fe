@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import ProfileUpdateRequest from './Components/ProfileUpdateRequest/ProfileUpdateRequest'
 import './App.css'
 import { useGetPendingPartnerQuery, useOverviewDashboardQuery } from './redux/api/dashboardHomeApi'
-import { imageUrl, getFullImageUrl } from './redux/api/baseApi'
+import { imageUrl, getFullImageUrl, getAvatarUrl } from './redux/api/baseApi'
 import Loading from './Components/Loading/Loading'
 function App() {
 
@@ -50,7 +50,7 @@ function App() {
       {
         key: i + 1,
         name: partner?.name,
-        img: getFullImageUrl(partner?.profile_image),
+        img: getAvatarUrl(partner?.profile_image),
         email: partner?.email,
         contact:partner?.phone_number,
         // vichelType: 'car',
@@ -80,36 +80,44 @@ function App() {
     <div>
 
       {/*  statistics card for dashboard home page */}
-      <div className="grid grid-cols-4 justify-center items-center gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 stagger">
         {
           isOverviewLoading
             ? <div className='col-span-4'><Loading type="card" /></div>
             : data?.map((item, index) => (
-              <div className='w-full h-full flex justify-center items-center flex-col gap-3 py-7 bg-[#FEFEFE] p-2 rounded-md' key={index}>
-                <p className='text-2xl font-medium'>{item?.title}</p>
-                <img src={item?.icon} className='my-[5px]' />
-                <p className='text-3xl font-semibold'>{item?.count}</p>
+              <div className='ui-card card-hover p-5 flex items-center gap-4' key={index}>
+                <div className={`h-14 w-14 shrink-0 rounded-2xl flex items-center justify-center ${['bg-emerald-50', 'bg-blue-50', 'bg-amber-50', 'bg-violet-50'][index % 4]}`}>
+                  <img src={item?.icon} data-no-fallback className='h-8 w-8 object-contain' alt='' />
+                </div>
+                <div className='min-w-0'>
+                  <p className='text-sm font-medium text-[var(--text-muted)]'>{item?.title}</p>
+                  <p className='text-[26px] leading-tight font-semibold text-[var(--text)] tabular-nums'>{item?.count}</p>
+                </div>
               </div>
             ))
         }
       </div>
 
       {/* Chart */}
-      <div className='grid grid-cols-2 mt-5 gap-5'>
-        <div className='w-full h-full bg-white p-4 rounded-md'>
+      <div className='grid grid-cols-1 xl:grid-cols-2 mt-5 gap-5 stagger'>
+        <div className='ui-card w-full h-full p-5'>
           <IncomeOverview />
         </div>
-        <div className='w-full h-full bg-white p-4 rounded-md'>
+        <div className='ui-card w-full h-full p-5'>
           <DailyOverViewChart />
         </div>
       </div>
 
 
       {/* Profile update request section */}
-      <div className="mt-5 bg-[white] p-5 rounded-md">
+      <div className="mt-5 ui-card p-5">
 
-        <div className='flex justify-between items-center gap-2 mb-3 p-5'>
-          <p className='text-xl font-semibold'>Partner Registration/ Update Request</p> <Link to={`/profile-update-request`}>
+        <div className='flex justify-between items-center gap-2 mb-4'>
+          <div>
+            <p className='text-lg font-semibold'>Partner Registration / Update Requests</p>
+            <p className='text-sm text-[var(--text-muted)]'>New partners and profile changes waiting for review</p>
+          </div>
+          <Link to={`/profile-update-request`} className='text-sm font-medium text-[var(--secondary-color)] hover:underline'>
             View all
           </Link>
         </div>

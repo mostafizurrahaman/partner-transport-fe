@@ -16,10 +16,11 @@ const ActivityLog = () => {
     const [type, setActionType] = useState('')
     const [status, setStatus] = useState('')
     const { data: getActivityLog, isLoading } = useGetAllActivityQuery({ page, searchTerm, email, date, type, status })
-    const { data: getAllAdmin } = useGetAllAdminQuery()
+    // All admins for the "Select Admin" filter (list is under data.data)
+    const { data: getAllAdmin } = useGetAllAdminQuery({ page: 1, limit: 100 })
 
 
-    const selectAdmin = getAllAdmin?.data?.map((admin, i) => {
+    const selectAdmin = getAllAdmin?.data?.data?.map((admin, i) => {
         return (
             { value: admin?.email, label: admin?.name }
         )

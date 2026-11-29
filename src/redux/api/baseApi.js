@@ -46,4 +46,16 @@ export const getFullImageUrl = (path) => {
   return `${cleanBase}${cleanPath}`;
 };
 
+// Default picture for people without a profile photo (file lives in /public)
+export const DEFAULT_AVATAR = "/placeholder-avatar.svg";
+
+// Profile photo URL, or the default avatar when the person has none
+// (an empty src renders as a broken image).
+export const getAvatarUrl = (path) => getFullImageUrl(path) || DEFAULT_AVATAR;
+
+// <img onError={avatarFallback}> swaps a broken avatar URL (e.g. deleted file) for the default once
+export const avatarFallback = (e) => {
+  if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) e.currentTarget.src = DEFAULT_AVATAR;
+};
+
 // export const  placeImg = '../../../assets/images/avatar.png'

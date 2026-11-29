@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 import { CiSearch } from 'react-icons/ci';
 import { useGetConversationMessageQuery, useGetMessagesConversationQuery } from '../../redux/api/variableManagementApi';
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi';
+import { imageUrl, getFullImageUrl, getAvatarUrl } from '../../redux/api/baseApi';
 import Loading from '../../Components/Loading/Loading';
+import { skipToken } from '@reduxjs/toolkit/query/react';
 
 
 const ChatBubble = ({ message, senderId, senderImage, receiverImage }) => {
@@ -35,7 +36,10 @@ const ReviewConversation = () => {
   const [receiverId, setReceiverId] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const { data: getConversation, isLoading } = useGetConversationMessageQuery(searchTerm)
-  const { data: getMessage } = useGetMessagesConversationQuery({ senderId, receiverId })
+  const { data: getMessage } = useGetMessagesConversationQuery(
+    // Only load messages once a conversation is selected (empty ids returned a 500)
+    senderId && receiverId ? { senderId, receiverId } : skipToken
+  )
 
   const bottomRef = useRef(null);
 
@@ -88,8 +92,8 @@ const ReviewConversation = () => {
                   className={`flex cursor-pointer items-center gap-5 py-4 border p-2 mb-2 shadow-md ${isSelected ? "bg-white" : "bg-gray-200"}`}
                 >
                   <div className='flex'>
-                    <img className='h-10 rounded-full w-10 ' src={getFullImageUrl(participant?.participants[0]?.profile_image)} alt="" />
-                    <img className='ml-[-10px] h-10 rounded-full w-10' src={getFullImageUrl(participant?.participants[1]?.profile_image)} alt="" />
+                    <img className='h-10 rounded-full w-10 ' src={getAvatarUrl(participant?.participants[0]?.profile_image)} alt="" />
+                    <img className='ml-[-10px] h-10 rounded-full w-10' src={getAvatarUrl(participant?.participants[1]?.profile_image)} alt="" />
                   </div>
                   <p>{participant?.participants[0]?.name} & {participant?.participants[1]?.name}</p>
                 </div>

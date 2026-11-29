@@ -7,12 +7,13 @@ import { MdOutlineMessage } from 'react-icons/md'
 import { IoEyeOutline } from 'react-icons/io5'
 import ConversationModal from '../../Components/ConversationModal/ConversationModal'
 import { useGetAllTransactionQuery } from '../../redux/api/transactionApi'
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
+import { imageUrl, getAvatarUrl, avatarFallback } from '../../redux/api/baseApi'
 import { useGetConversationQuery } from '../../redux/api/auctionManagementApi'
 import { skipToken } from '@reduxjs/toolkit/query/react'
 import { useGetAllVariableQuery } from '../../redux/api/variableManagementApi'
 import Loading from '../../Components/Loading/Loading'
 import { render } from 'react-dom'
+import StatusBadge from '../../Components/Shared/StatusBadge';
 const Transaction = () => {
   const [page, setPage] = useState(1)
   const [searchTerm, setSearchTerm] = useState('')
@@ -47,8 +48,9 @@ const Transaction = () => {
     {
       title: 'Sender', dataIndex: 'user', render: (text, record) => {
         return (
-          <div className='flex items-center gap-2'>
-            <img src={record?.userImg} style={{ width: 60, height: 60 }} alt="" />
+          <div className='flex items-center gap-2 min-w-[150px]'>
+            <img src={record?.userImg}
+              onError={avatarFallback} className="shrink-0 object-cover rounded" style={{ width: 60, height: 60 }} alt="" />
             <p className='font-medium'>{record?.userName}</p>
           </div>
 
@@ -58,8 +60,9 @@ const Transaction = () => {
     {
       title: 'Receiver', dataIndex: 'partner', render: (text, record) => {
         return (
-          <div className='flex items-center gap-2'>
-            <img src={record?.partnerImage} style={{ width: 60, height: 60 }} alt="" />
+          <div className='flex items-center gap-2 min-w-[150px]'>
+            <img src={record?.partnerImage}
+              onError={avatarFallback} className="shrink-0 object-cover rounded" style={{ width: 60, height: 60 }} alt="" />
             <p className='font-medium'>{record?.partnerName}</p>
           </div>
 
@@ -91,7 +94,8 @@ const Transaction = () => {
     },
 
     {
-      title: "Payment Status", dataIndex: 'status', key: 'status'
+      title: "Payment Status", dataIndex: 'status', key: 'status',
+      render: (status) => <StatusBadge status={status} />
     },
     {
       title: <div style={{ textAlign: 'end', fontWeight: 'bold' }}>Details</div>, dataIndex: 'key', key: 'key', render: (_, record) => {
@@ -130,10 +134,10 @@ const Transaction = () => {
         receiverId: transaction?.receiveUser?._id,
         serviceId: transaction?.serviceId?._id || transaction?.serviceId,
         date: transaction?.createdAt?.split('T')[0],
-        userImg: getFullImageUrl(transaction?.payUser?.profile_image),
+        userImg: getAvatarUrl(transaction?.payUser?.profile_image),
         userName: transaction?.payUser?.name,
         partnerName: transaction?.receiveUser?.name,
-        partnerImage: getFullImageUrl(transaction?.receiveUser?.profile_image),
+        partnerImage: getAvatarUrl(transaction?.receiveUser?.profile_image),
         itemType: transaction?.payType,
         // category: transaction?.serviceId?.category[0]?.category,
         winBid: transaction?.amount,
@@ -186,7 +190,7 @@ const Transaction = () => {
           <div style={{ textAlign: 'center', fontWeight: 'bold', fontSize: '16px' }}>
 
           </div>
-        )} className="custom-pagination" columns={columns} dataSource={formattedTableData} pagination={false} />}
+        )} className="custom-pagination" columns={columns} dataSource={formattedTableData} pagination={false} scroll={{ x: 'max-content' }} />}
         <div className='flex justify-center mt-4'>
           <Pagination
             onChange={(page) => setPage(page)}

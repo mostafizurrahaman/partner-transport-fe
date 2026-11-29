@@ -4,7 +4,7 @@ import ProfileUpdateRequest from '../../Components/ProfileUpdateRequest/ProfileU
 import { FaArrowLeft } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { useGetPendingPartnerQuery } from '../../redux/api/dashboardHomeApi';
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi';
+import { imageUrl, getFullImageUrl, getAvatarUrl } from '../../redux/api/baseApi';
 const ProfileUpdatePage = () => {
     const [current, setCurrent] = useState(1);
 
@@ -24,7 +24,7 @@ const ProfileUpdatePage = () => {
       {
         key: i + 1,
         name: partner?.name,
-        img: getFullImageUrl(partner?.profile_image),
+        img: getAvatarUrl(partner?.profile_image),
         email: partner?.email,
         contact:partner?.phone_number,
         // vichelType: 'car',

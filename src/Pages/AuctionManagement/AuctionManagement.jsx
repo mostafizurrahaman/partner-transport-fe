@@ -13,10 +13,11 @@ import {
   useGetConversationQuery,
 } from "../../redux/api/auctionManagementApi";
 import { skipToken } from "@reduxjs/toolkit/query/react";
-import { imageUrl, getFullImageUrl } from "../../redux/api/baseApi";
+import { imageUrl, getAvatarUrl, avatarFallback } from "../../redux/api/baseApi";
 import { useGetAllVariableQuery } from "../../redux/api/variableManagementApi";
 import Loading from "../../Components/Loading/Loading";
 import { render } from "react-dom";
+import StatusBadge from "../../Components/Shared/StatusBadge";
 
 const AuctionManagement = () => {
   const [conversationIds, setConversationIds] = useState({});
@@ -99,9 +100,11 @@ const AuctionManagement = () => {
       dataIndex: "user",
       render: (text, record) => {
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-[150px]">
             <img
               src={record?.userImg}
+              onError={avatarFallback}
+              className="shrink-0 object-cover rounded"
               style={{ width: 60, height: 60 }}
               alt=""
             />
@@ -115,9 +118,11 @@ const AuctionManagement = () => {
       dataIndex: "partner",
       render: (text, record) => {
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-[150px]">
             <img
               src={record?.partnerImage}
+              onError={avatarFallback}
+              className="shrink-0 object-cover rounded"
               style={{ width: 60, height: 60 }}
               alt=""
             />
@@ -192,19 +197,7 @@ const AuctionManagement = () => {
       key: "status",
       render: (text, record) => {
         return (
-          <div
-            className={` text-center  border rounded-full py-1 
-                        ${record?.status === "completed"
-                ? " border-[#2AB9A4] text-[#2AB9A4]"
-                : record?.status === "accepted"
-                  ? "border-[#338BFF] text-[#338BFF]"
-                  : record?.status === "claimed"
-                    ? "border-red-500 text-red-500"
-                    : "border-yellow-400 text-yellow-400"
-              }`}
-          >
-            {record?.status}
-          </div>
+          <StatusBadge status={record?.status} />
         );
       },
     },
@@ -261,10 +254,10 @@ const AuctionManagement = () => {
       transactionId: auction?.transactionId,
       senderId: auction?.user?._id,
       receiverId: auction?.confirmedPartner?._id,
-      userImg: getFullImageUrl(auction?.user?.profile_image),
+      userImg: getAvatarUrl(auction?.user?.profile_image),
       userName: auction?.user?.name,
       partnerName: auction?.confirmedPartner?.name,
-      partnerImage: getFullImageUrl(auction?.confirmedPartner?.profile_image),
+      partnerImage: getAvatarUrl(auction?.confirmedPartner?.profile_image),
       itemType: auction?.service,
       category: auction?.category[0]?.category,
       winBid: auction?.winBid?.toFixed(2),
@@ -424,6 +417,8 @@ const AuctionManagement = () => {
           columns={columns}
           dataSource={formattedTableData}
           pagination={false}
+          // Scroll wide tables inside the card instead of pushing the whole page sideways
+          scroll={{ x: 'max-content' }}
         />}
         <div className="flex  justify-center items-center bg-white py-5">
           <Pagination

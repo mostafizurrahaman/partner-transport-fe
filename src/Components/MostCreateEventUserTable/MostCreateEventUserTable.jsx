@@ -1,5 +1,6 @@
 import { Table } from 'antd'
 import React from 'react'
+import { DEFAULT_AVATAR } from '../../redux/api/baseApi';
 
 const MostCreateEventUserTable = ({dataSource, pagination}) => {
     const columns = [
@@ -16,7 +17,7 @@ const MostCreateEventUserTable = ({dataSource, pagination}) => {
             width: "30%",
             render: (user) => (
                 <div style={{ display: "flex", alignItems: "center" }}>
-                    <img src={user.avatar} size="large" style={{ marginRight: 10 }} />
+                    <img src={user.avatar || DEFAULT_AVATAR} className="h-9 w-9 rounded-full object-cover shrink-0" style={{ marginRight: 10 }} alt="" />
                     {user.name}
                 </div>
             ),

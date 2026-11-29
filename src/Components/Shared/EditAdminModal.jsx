@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Modal, Form, Input, Checkbox, Button, Radio } from "antd";
 import { useGetAdminDetailsQuery, useUpdateMakeAdminMutation } from "../../redux/api/makeAdminApi";
 import { toast } from "sonner";
+import { skipToken } from '@reduxjs/toolkit/query/react';
 
 const { Item } = Form;
 const CheckboxGroup = Checkbox.Group;
@@ -26,7 +27,8 @@ const accessOptions = [
 
 export const EditAdminModal = ({ openEditModal, setOpenEditModal, id, authId }) => {
     const [updateMakeAdmin] = useUpdateMakeAdminMutation()
-    const { data: adminDetails } = useGetAdminDetailsQuery(id);
+    // Only fetch once an admin is selected (an empty id returned a 400)
+    const { data: adminDetails } = useGetAdminDetailsQuery(id || skipToken);
     const [form] = Form.useForm();
 
 

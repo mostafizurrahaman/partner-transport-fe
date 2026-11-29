@@ -6,7 +6,7 @@ import ActiveAdminsTable from '../../Components/ActiveAdminsTable/ActiveAdminsTa
 import img from '../../assets/images/conver1.png'
 import { useGetAdminProfileQuery } from '../../redux/api/authApi'
 import { io } from 'socket.io-client'
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
+import { imageUrl, getAvatarUrl } from '../../redux/api/baseApi'
 import Loading from '../../Components/Loading/Loading'
 
 const ActiveAdminsPage = () => {
@@ -14,9 +14,12 @@ const ActiveAdminsPage = () => {
     const { data: getAdmins, isLoading } = useGetAdminProfileQuery()
     // console.log(getAdmins?.data?._id);
     useEffect(() => {
+      // Wait for the profile; the server needs id + role to count this admin and send the list
+      if (!getAdmins?.data?._id) return;
       const socket = io("https://backend.xmoveit.com/", {
         query: {
           id: getAdmins?.data?._id,
+          role: getAdmins?.data?.authId?.role,
         },
         transports: ["websocket"],
       });
@@ -37,7 +40,7 @@ const ActiveAdminsPage = () => {
         {
           key: i+1,
           slNo: i + 1,
-          admin: { name: admin?.name, avatar: getFullImageUrl(admin?.profile_image), online: true },
+          admin: { name: admin?.name, avatar: getAvatarUrl(admin?.profile_image), online: true },
           email: admin?.email,
           activity: admin?.phone_number,
           tasksCompleted: admin?.todayCompletedTasks,
@@ -50,7 +53,7 @@ const ActiveAdminsPage = () => {
             <div className='flex items-center justify-between px-2'>
                 <div className='flex items-center gap-1 text-xl'>
                     <Link to={-1}><IoArrowBack /></Link>
-                    <p>Task Completed</p>
+                    <p>Active Admins</p>
                 </div>
                 {/* <div className="relative">
                     <input

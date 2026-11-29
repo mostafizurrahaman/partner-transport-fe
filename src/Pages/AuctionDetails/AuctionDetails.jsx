@@ -11,7 +11,7 @@ import { RxStarFilled } from "react-icons/rx";
 import MapComponent from "../../Components/MapComponent";
 import { useParams } from "react-router-dom";
 import { useGetAuctionManagementDetailsQuery } from "../../redux/api/auctionManagementApi";
-import { imageUrl, getFullImageUrl } from "../../redux/api/baseApi";
+import { imageUrl, getFullImageUrl, getAvatarUrl } from "../../redux/api/baseApi";
 import { Image } from "antd";
 import Loading from '../../Components/Loading/Loading';
 import ClaimFilingModal from '../../Components/ClaimFilingModal';
@@ -249,7 +249,7 @@ const AuctionDetails = () => {
             <div className=" h-20 w-20 mx-auto ">
               <img
                 className="rounded-md"
-                src={getFullImageUrl(getAuctionDetails?.data?.result?.confirmedPartner?.profile_image)}
+                src={getAvatarUrl(getAuctionDetails?.data?.result?.confirmedPartner?.profile_image)}
                 alt=""
               />
             </div>
@@ -329,7 +329,7 @@ const AuctionDetails = () => {
                     <div className=" h-20 w-20 mx-auto ">
                       <img
                         className="h-5 w-5 rounded-full"
-                        src={getFullImageUrl(user?.partner?.profile_image)}
+                        src={getAvatarUrl(user?.partner?.profile_image)}
                         alt=""
                       />
                     </div>

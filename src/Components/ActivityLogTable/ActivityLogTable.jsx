@@ -2,6 +2,8 @@ import { Button, Pagination, Table, Tag } from 'antd'
 import React, { useState } from 'react'
 import { IoEyeOutline } from 'react-icons/io5';
 import ActivityLogModal from '../ActivityLogModal/ActivityLogModal';
+import { DEFAULT_AVATAR } from '../../redux/api/baseApi';
+import StatusBadge from '../Shared/StatusBadge';
 const ActivityLogTable = ({ dataSource, setPage, metaData }) => {
     const [openModal, setOpenModal] = useState(false)
     const [singleActivity, setSingleActivity] = useState();
@@ -25,7 +27,7 @@ const ActivityLogTable = ({ dataSource, setPage, metaData }) => {
             width: "20%",
             render: (admin) => (
                 <div style={{ display: "flex", alignItems: "center" }}>
-                    <img src={admin.avatar} size="large" style={{ marginRight: 10 }} />
+                    <img src={admin.avatar || DEFAULT_AVATAR} className="h-9 w-9 rounded-full object-cover shrink-0" style={{ marginRight: 10 }} alt="" />
                     {admin.name}
                 </div>
             ),
@@ -52,19 +54,7 @@ const ActivityLogTable = ({ dataSource, setPage, metaData }) => {
             dataIndex: "result",
             key: "result",
             width: "10%",
-            render: (result) => (
-                <p
-                    className={`w-20 text-center ${result === "Error" ? "border border-[#FF5454] text-[#FF5454]" : ""} ${result === "Success" ? "border border-[#2AB9A4] text-[#2AB9A4]" : ""}`}
-                    style={{
-                        borderRadius: "20px",
-                        padding: "5px 10px",
-                        fontWeight: "bold",
-
-                    }}
-                >
-                    {result}
-                </p>
-            ),
+            render: (result) => <StatusBadge status={result} />,
         },
         {
             title: "Details",

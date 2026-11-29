@@ -8,7 +8,7 @@ import { BsChatLeftText } from 'react-icons/bs'
 import { CgNotes } from 'react-icons/cg'
 import TextArea from 'antd/es/input/TextArea'
 import { useBlockUnBlockPartnerMutation, useDeletePartnerMutation, useGetAllPartnerQuery, useSendNoticePartnerMutation } from '../../redux/api/partnerManagementApi'
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
+import { imageUrl, getAvatarUrl, avatarFallback } from '../../redux/api/baseApi'
 import { toast } from 'sonner'
 import { useGetAdminProfileQuery } from '../../redux/api/authApi'
 import { useGetMessageQuery } from '../../redux/api/userManagementApi'
@@ -16,6 +16,7 @@ import ChatModal from '../../Components/ChatModal/ChatModal'
 import { RiDeleteBin6Line } from 'react-icons/ri'
 import { useGetAllVariableQuery } from '../../redux/api/variableManagementApi'
 import Loading from '../../Components/Loading/Loading'
+import { skipToken } from '@reduxjs/toolkit/query/react';
 const PartnerManagement = () => {
   const [form] = Form.useForm()
   const [page, setPage] = useState(1)
@@ -42,7 +43,10 @@ const PartnerManagement = () => {
     setReceiverId(userId?.data?._id)
   }, [userId])
 
-  const { data: getMessage } = useGetMessageQuery({ senderId: senderId, receiverId: receiverId })
+  const { data: getMessage } = useGetMessageQuery(
+    // Only load the chat once both people are known (empty ids returned a 500)
+    senderId && receiverId ? { senderId, receiverId } : skipToken
+  )
 
 
 
@@ -86,7 +90,7 @@ const PartnerManagement = () => {
         id: partner?._id,
         key: i + 1,
         name: partner?.name,
-        img: getFullImageUrl(partner?.profile_image),
+        img: getAvatarUrl(partner?.profile_image),
         email: partner?.email,
         contactNumber: partner?.phone_number,
         location: partner?.city,
@@ -126,6 +130,7 @@ const PartnerManagement = () => {
           <div className="flex items-center gap-2">
             <img
               src={record?.img}
+              onError={avatarFallback}
               className="w-[40px] h-[40px] rounded-[8px]"
               alt=""
             />

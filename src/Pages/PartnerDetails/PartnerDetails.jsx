@@ -5,7 +5,7 @@ import {
     useGetPartnerDetailsQuery,
     useGetPartnerRatingsSummaryQuery
 } from '../../redux/api/partnerManagementApi'
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
+import { imageUrl, getFullImageUrl, getAvatarUrl } from '../../redux/api/baseApi'
 import { Image, Progress, Rate, Tag } from 'antd'
 import Loading from '../../Components/Loading/Loading'
 
@@ -73,7 +73,7 @@ const PartnerDetails = () => {
                                 className='rounded-full object-cover shadow-sm'
                                 width={85}
                                 height={85}
-                                src={getFullImageUrl(partner?.profile_image) || '/default-avatar.png'}
+                                src={getAvatarUrl(partner?.profile_image)}
                                 alt={partner?.name}
                             />
                             <div>
@@ -243,7 +243,7 @@ const PartnerDetails = () => {
                                                 <div className='flex items-start justify-between'>
                                                     <div className='flex items-center gap-3'>
                                                         <img
-                                                            src={getFullImageUrl(review?.userId?.profile_image) || '/default-avatar.png'}
+                                                            src={getAvatarUrl(review?.userId?.profile_image)}
                                                             className='w-10 h-10 rounded-full object-cover border'
                                                             alt=""
                                                         />

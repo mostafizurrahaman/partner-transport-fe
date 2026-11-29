@@ -12,11 +12,12 @@ import TextArea from 'antd/es/input/TextArea'
 import ConversationModal from '../../Components/ConversationModal/ConversationModal'
 import ChatModal from '../../Components/ChatModal/ChatModal'
 import { useBlockUnBlockUserMutation, useDeleteUserMutation, useGetAllUserQuery, useGetMessageQuery, useSendNoticeMutation } from '../../redux/api/userManagementApi'
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
+import { imageUrl, getAvatarUrl, avatarFallback } from '../../redux/api/baseApi'
 import { toast } from 'sonner'
 import { useGetAdminProfileQuery } from '../../redux/api/authApi'
 import Loading from '../../Components/Loading/Loading'
 import { RiDeleteBin6Line } from 'react-icons/ri'
+import { skipToken } from '@reduxjs/toolkit/query/react';
 const UserManagement = () => {
   const [page, setPage] = useState(1)
   const [form] = Form.useForm()
@@ -38,7 +39,10 @@ const UserManagement = () => {
   let receiverId = userId?.data?._id
 
   // console.log(receiverId);
-  const { data: getMessage , isLoading: isLoadingMessage} = useGetMessageQuery({ senderId: sendNoticeId, receiverId: userId?.data?._id })
+  const { data: getMessage , isLoading: isLoadingMessage} = useGetMessageQuery(
+    // Only load the chat once both people are known (empty ids returned a 500)
+    sendNoticeId && userId?.data?._id ? { senderId: sendNoticeId, receiverId: userId?.data?._id } : skipToken
+  )
   const onChange = (checked) => {
     const data = {
       role: checked?.role,
@@ -72,6 +76,7 @@ const UserManagement = () => {
           <div className="flex items-center gap-2">
             <img
               src={record?.img}
+              onError={avatarFallback}
               className="w-[40px] h-[40px] rounded-[8px]"
               alt=""
             /> 
@@ -175,7 +180,7 @@ const UserManagement = () => {
       id: user?._id,
       key: i + 1,
       name: user?.name,
-      img: getFullImageUrl(user?.profile_image),
+      img: getAvatarUrl(user?.profile_image),
       email: user?.email,
       contactNumber: user?.phone_number,
       balance: user?.wallet,

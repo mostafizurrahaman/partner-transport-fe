@@ -7,7 +7,7 @@ import {
   useGetAdminProfileQuery,
 } from "../../redux/api/authApi";
 import { toast } from "sonner";
-import { imageUrl, getFullImageUrl } from "../../redux/api/baseApi";
+import { imageUrl, getAvatarUrl } from "../../redux/api/baseApi";
 const admin = false;
 const Profile = () => {
   const { data: getAdminProfile } = useGetAdminProfileQuery();
@@ -88,7 +88,7 @@ const Profile = () => {
               src={
                 image
                   ? URL.createObjectURL(image)
-                  : getFullImageUrl(getAdminProfile?.data?.profile_image)
+                  : getAvatarUrl(getAdminProfile?.data?.profile_image)
               }
               // src={image ? image : getAdminProfile?.data?.profile_image}
               alt=""

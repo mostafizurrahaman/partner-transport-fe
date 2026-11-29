@@ -11,8 +11,9 @@ const makeAdminApi = baseApi.injectEndpoints({
             invalidatesTags: ['getAdmin']
         }),
         getAllAdmin: builder.query({
-            query: ({page, searchTerm}) => ({
-                url: `/dashboard/get_all_admin?searchTerm=${searchTerm}&page=${page}`, method: 'GET'
+            // Defaults let callers fetch the list without arguments (e.g. the Activity Log admin filter)
+            query: ({ page = 1, searchTerm = '', limit = 10 } = {}) => ({
+                url: `/dashboard/get_all_admin?searchTerm=${searchTerm}&page=${page}&limit=${limit}`, method: 'GET'
             }),
             providesTags: ["getAdmin"]
         }),

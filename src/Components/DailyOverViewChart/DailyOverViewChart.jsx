@@ -2,9 +2,10 @@ import { Select } from 'antd';
 import React, { PureComponent, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { usePartnerGrowthOverviewQuery } from '../../redux/api/dashboardHomeApi';
+import { CURRENT_YEAR, getYearOptions } from '../../utils/yearOptions';
 
 const DailyOverViewChart = () => {
-    const [year, setYear] = useState("2025")
+    const [year, setYear] = useState(CURRENT_YEAR)
     const {data :  getUserGrowth} = usePartnerGrowthOverviewQuery(year)
     const data = getUserGrowth?.data?.data?.map(mon=>{
         return (
@@ -18,34 +19,13 @@ const DailyOverViewChart = () => {
     const handleChange = (value) => {
         setYear(value)
     };
-    const items = [
-     
-        {
-            label: 2024,
-            key:"2024",
-            value:'2024'
-        },
-        {
-            label:2025,
-            key:"2025",
-            value :'2025'
-        },
-        {
-            label:2026,
-            key:"2026",
-            value:'2026'
-        },
-        {
-            label:2027,
-            key:"2027",
-            value:'2027'
-        },
-    ];
+    const items = getYearOptions();
     return (
         <>
-            <div className='flex justify-between items-center'>
-                <div className='ml-6'>
-                    <p className='text-2xl font-semibold text-[#333333] '>User & Partner Growth</p>
+            <div className='flex justify-between items-start mb-4'>
+                <div>
+                    <p className='text-lg font-semibold text-[var(--text)]'>User & Partner Growth</p>
+                    <p className='text-sm text-[var(--text-muted)]'>New sign-ups per month</p>
                     {/* <div className='flex items-center gap-5 my-2'>
                         <div>
                             <p>Yearly Growth</p>
@@ -62,25 +42,29 @@ const DailyOverViewChart = () => {
                     </div> */}
                 </div>
                 <Select
-                    defaultValue="2025"
+                    value={year}
                     style={{ width: 120 }}
                     onChange={handleChange}
                     options={items}
                 />
             </div>
-            <div className='w-full h-[400px]'>
+            <div className='w-full h-[340px]'>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                         width={300}
                         height={500}
                         data={data}
-                        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                        margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                     >
-                        <CartesianGrid strokeDasharray="1 1" />
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip />
-                        <Bar dataKey="uv" stackId="a" fill="#007BFF" barSize={25} radius={[20, 20, 0, 0]} />
+                        <CartesianGrid vertical={false} stroke="#EEF2F6" />
+                        <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fill: '#64748B', fontSize: 12 }} />
+                        <YAxis tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: '#64748B', fontSize: 12 }} width={32} />
+                        <Tooltip
+                            cursor={{ fill: '#F1F5F9' }}
+                            formatter={(v) => [v, 'Sign-ups']}
+                            contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0', boxShadow: '0 8px 24px rgba(15,23,42,.08)' }}
+                        />
+                        <Bar dataKey="uv" stackId="a" fill="#2563EB" barSize={22} radius={[8, 8, 0, 0]} animationDuration={900} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>

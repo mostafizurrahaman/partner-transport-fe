@@ -4,7 +4,7 @@ import AdminTaskTable from '../../Components/AdminTaskTable/AdminTaskTable';
 import { Link } from 'react-router-dom';
 import ActiveAdmins from '../../Components/ActiveAdmins/ActiveAdmins';
 import { useGetCompletedTaskQuery, useGetTskCountQuery } from '../../redux/api/supervisorDashboardApi';
-import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi';
+import { imageUrl, getAvatarUrl } from '../../redux/api/baseApi';
 import { useGetAdminProfileQuery } from '../../redux/api/authApi';
 import { io } from 'socket.io-client';
 import Loading from '../../Components/Loading/Loading';
@@ -27,6 +27,8 @@ const SupervisionDashboard = () => {
 
 
       useEffect(() => {
+        // Wait for the profile so the socket connects with a real admin id
+        if (!getAdmins?.data?._id) return;
         const socket = io("https://backend.xmoveit.com/", {
           query: {
             id: getAdmins?.data?._id,
@@ -57,7 +59,7 @@ const SupervisionDashboard = () => {
                 task: user?.task,
                 admin: {
                     name: user?.assignedAdmin,
-                    avatar: getFullImageUrl(user?.image),
+                    avatar: getAvatarUrl(user?.image),
                 },
                 status: user?.status,
             }

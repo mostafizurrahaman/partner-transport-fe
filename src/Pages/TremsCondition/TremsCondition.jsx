@@ -166,12 +166,20 @@ const TremsCondition = () => {
             <div className='flex flex-col justify-between'>
               <span className='text-gray-500 font-medium block mb-1'>Active Live Version:</span>
               <div className='flex items-center gap-2 mt-1'>
-                <Tag color="green" className='font-mono text-xs font-semibold'>
-                  {activeDocData?.data?.version || 'v1.0.0'}
-                </Tag>
-                <span className='text-gray-400 text-[11px]'>
-                  Published {activeDocData?.data?.publishedAt ? new Date(activeDocData.data.publishedAt).toLocaleDateString() : 'Active'}
-                </span>
+                {/* No fallback version: show the real state so an unpublished document is not mistaken for live */}
+                {activeDocData?.data?.version ? (
+                  <>
+                    <Tag color="green" className="font-mono text-xs font-semibold">{activeDocData.data.version}</Tag>
+                    <span className="text-gray-400 text-[11px]">
+                      Published {activeDocData.data.publishedAt ? new Date(activeDocData.data.publishedAt).toLocaleDateString() : (activeDocData.data.createdAt ? new Date(activeDocData.data.createdAt).toLocaleDateString() : '')}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Tag color="red" className="text-xs font-semibold">Not published</Tag>
+                    <span className="text-red-500 text-[11px]">No live version yet. Publish one to make it active.</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
