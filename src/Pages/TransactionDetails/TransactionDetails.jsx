@@ -8,6 +8,7 @@ import img5 from '../../assets/images/mob1.png'
 import img6 from '../../assets/images/mob2.png'
 import img7 from '../../assets/images/mob3.png'
 import { useParams } from 'react-router-dom'
+import { floorLabel } from '../../utils/floorLabel'
 import { useGetSingleTransactionQuery } from '../../redux/api/transactionApi'
 import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
 import Loading from '../../Components/Loading/Loading'
@@ -45,8 +46,8 @@ const TransactionDetails = () => {
                     <p className='flex items-center justify-between'><span className='font-medium'>Amount : </span> <span>{tx?.amount != null ? `${Number(tx.amount).toFixed(2)} USD` : 'N/A'}</span> </p>
                     {/* <p className='flex items-center justify-between'><span className='font-medium'>Measurement: </span> <span>24 mts</span> </p> */}
                     <p className='flex items-center justify-between'><span className='font-medium'>Weight: </span> <span>{getSingleData?.data?.serviceId?.weightKG} kg</span> </p>
-                    <p className='flex items-center justify-between'><span className='font-medium'>Loading Floor: </span> <span>{getSingleData?.data?.serviceId?.loadFloorNo} Floor</span> </p>
-                    <p className='flex items-center justify-between'><span className='font-medium'>Unloading Floor: </span> <span>{getSingleData?.data?.serviceId?.unloadFloorNo} Floor</span> </p>
+                    <p className='flex items-center justify-between'><span className='font-medium'>Loading Floor: </span> <span>{floorLabel(getSingleData?.data?.serviceId?.loadFloorNo)}</span> </p>
+                    <p className='flex items-center justify-between'><span className='font-medium'>Unloading Floor: </span> <span>{floorLabel(getSingleData?.data?.serviceId?.unloadFloorNo)}</span> </p>
                     <p className='flex items-center justify-between'><span className='font-medium'>Loading Address: </span> <span>{getSingleData?.data?.serviceId?.loadingAddress}</span> </p>
                     <p className='flex items-center justify-between'><span className='font-medium'>Unloading Address: </span> <span>{svc?.unloadingAddress || 'N/A'}</span> </p>
                     <p className='flex items-center justify-between'><span className='font-medium'>Distance: </span> <span>{svc?.distance != null ? `${Number(svc.distance).toFixed(1)} km` : 'N/A'}</span> </p>

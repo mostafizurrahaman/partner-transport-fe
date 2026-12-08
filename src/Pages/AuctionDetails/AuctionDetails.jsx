@@ -10,6 +10,7 @@ import { Pagination, Navigation } from "swiper/modules";
 import { RxStarFilled } from "react-icons/rx";
 import MapComponent from "../../Components/MapComponent";
 import { useParams } from "react-router-dom";
+import { floorLabel } from "../../utils/floorLabel";
 import { useGetAuctionManagementDetailsQuery } from "../../redux/api/auctionManagementApi";
 import { imageUrl, getFullImageUrl, getAvatarUrl } from "../../redux/api/baseApi";
 import { Image } from "antd";
@@ -120,11 +121,11 @@ const AuctionDetails = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Loading Floor</p>
-                  <p className="text-gray-800 mt-1">{getAuctionDetails?.data?.result?.loadFloorNo} Floor</p>
+                  <p className="text-gray-800 mt-1">{floorLabel(getAuctionDetails?.data?.result?.loadFloorNo)}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Unloading Floor</p>
-                  <p className="text-gray-800 mt-1">{getAuctionDetails?.data?.result?.unloadFloorNo} Floor</p>
+                  <p className="text-gray-800 mt-1">{floorLabel(getAuctionDetails?.data?.result?.unloadFloorNo)}</p>
                 </div>
               </div>
 
