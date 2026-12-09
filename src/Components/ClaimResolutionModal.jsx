@@ -9,6 +9,9 @@ const { TextArea } = Input;
 const ClaimResolutionModal = ({ open, onCancel, claim }) => {
   const [form] = Form.useForm();
   const [resolveClaim, { isLoading }] = useResolveAdminClaimMutation();
+  // Auction (win bid) amount of the claimed service, so the operator can size the refund / penalty here
+  const service = claim?.rawItem?.serviceId;
+  const winBid = service && typeof service === "object" ? service.winBid : null;
 
   const handleFinish = async (values) => {
     try {
@@ -46,6 +49,13 @@ const ClaimResolutionModal = ({ open, onCancel, claim }) => {
           Record formal administrative resolution and rationale for Claim #{claim?.complainId?.slice(-6) || "N/A"} regarding Order #{claim?.orderId?.slice(-6) || "N/A"}. This will update status, trigger user notifications, and log traceability evidence.
         </p>
 
+        <div className="flex items-center justify-between mb-4 px-4 py-3 rounded-lg bg-blue-50 border border-blue-100">
+          <span className="text-sm font-medium text-gray-700">Auction amount (Win Bid)</span>
+          <span className="text-lg font-bold text-blue-600">
+            {winBid != null ? `${Number(winBid).toFixed(2)} USD` : "N/A"}
+          </span>
+        </div>
+
         <Form
           form={form}
           layout="vertical"
@@ -61,7 +71,7 @@ const ClaimResolutionModal = ({ open, onCancel, claim }) => {
               size="large"
               options={[
                 { value: "REFUND", label: "REFUND — Issue user compensation / refund" },
-                { value: "PENALTY_APPLIED", label: "PENALTY APPLIED — Deduct penalty from partner wallet" },
+                { value: "PENALTY_APPLIED", label: "PENALTY APPLIED — Deduct penalty from partner payout / wallet" },
                 { value: "NO_ACTION", label: "NO ACTION — Mutual agreement reached / closed without action" },
                 { value: "DISMISSED", label: "DISMISSED — Claim rejected as unsubstantiated" },
               ]}
