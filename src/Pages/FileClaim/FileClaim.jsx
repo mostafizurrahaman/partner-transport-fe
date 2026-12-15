@@ -300,7 +300,7 @@ const FileClaim = () => {
               <Popconfirm
                 title="Move money now?"
                 description={
-                  record.finalDecision.settlement
+                  record.finalDecision.settlement?.paidUsd != null
                     ? `Refund ${Number(record.finalDecision.settlement.payerRefundUsd).toFixed(2)} USD to the payer (in the currency they paid), pay ${Number(record.finalDecision.settlement.receiverPayoutUsd).toFixed(2)} USD to the receiver, platform keeps ${Number(record.finalDecision.settlement.platformKeepsUsd).toFixed(2)} USD. This cannot be undone.`
                     : 'This decision was recorded with the old rules. Record the final decision again before executing it.'
                 }
