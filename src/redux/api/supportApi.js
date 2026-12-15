@@ -40,6 +40,17 @@ const supportApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["fileClaim"],
     }),
+    // Reasons + exact refund / payout / commission split for a decision before it is recorded
+    getClaimSettlementPreview: builder.query({
+      query: (params) => {
+        const search = new URLSearchParams();
+        Object.entries(params || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== "") search.append(k, v);
+        });
+        return { url: `/dashboard/claim-settlement-preview?${search.toString()}`, method: "GET" };
+      },
+      providesTags: ["fileClaim"],
+    }),
     executeClaimDecision: builder.mutation({
       query: (data) => ({
         url: "/dashboard/execute-claim-decision",
@@ -88,6 +99,7 @@ export const {
   useAddClaimAdminNoteMutation,
   useResolveAdminClaimMutation,
   useExecuteClaimDecisionMutation,
+  useGetClaimSettlementPreviewQuery,
   useUpdateClaimedStatusMutation,
   usePenaltyCostMutation,
   useGetAllTicketQuery,

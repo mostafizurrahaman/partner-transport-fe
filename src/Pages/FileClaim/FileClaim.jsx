@@ -299,7 +299,11 @@ const FileClaim = () => {
               // The backend converts it to the currency Stripe charged (MXN/USD) before refunding.
               <Popconfirm
                 title="Move money now?"
-                description={`This will ${record.finalDecision.resolutionType === 'REFUND' ? 'refund' : 'apply a penalty of'} ${record.finalDecision.penaltyOrRefundAmount} USD. This cannot be undone.`}
+                description={
+                  record.finalDecision.settlement
+                    ? `Refund ${Number(record.finalDecision.settlement.payerRefundUsd).toFixed(2)} USD to the payer (in the currency they paid), pay ${Number(record.finalDecision.settlement.receiverPayoutUsd).toFixed(2)} USD to the receiver, platform keeps ${Number(record.finalDecision.settlement.platformKeepsUsd).toFixed(2)} USD. This cannot be undone.`
+                    : 'This decision was recorded with the old rules. Record the final decision again before executing it.'
+                }
                 okText="Yes, execute"
                 cancelText="Cancel"
                 onConfirm={async () => {
