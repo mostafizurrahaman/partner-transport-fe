@@ -308,8 +308,18 @@ const FileClaim = () => {
                 cancelText="Cancel"
                 onConfirm={async () => {
                   try {
-                    await executeClaimDecision({ claimId: record.complainId }).unwrap()
-                    toast.success('Decision executed')
+                    const res = await executeClaimDecision({ claimId: record.complainId }).unwrap()
+                    const out = res?.data
+                    const payout = out?.payoutReleased
+                    const refund = out?.chargedRefund
+                    const refundText = refund ? `Refund of ${Number(refund.amount).toFixed(2)} ${refund.currency} sent. ` : ''
+                    if (payout?.released) {
+                      toast.success(`${refundText}Remaining payment of ${Number(payout.amount).toFixed(2)} USD paid out to the receiver${payout.recovered > 0 ? ` (${Number(payout.recovered).toFixed(2)} USD kept to cover an earlier deduction)` : ''}.`)
+                    } else if (payout?.reason === 'already-paid' || payout?.reason === 'nothing-to-pay') {
+                      toast.success(`${refundText}Decision executed. Nothing left to pay out.`)
+                    } else {
+                      toast.warning(`${refundText}Decision executed, but the receiver's payment is held: ${payout?.reason || 'unknown reason'}. It is released automatically once the cause is fixed (e.g. they connect a Stripe account).`, { duration: 10000 })
+                    }
                   } catch (err) {
                     toast.error(err?.data?.message || 'Failed to execute decision')
                   }
