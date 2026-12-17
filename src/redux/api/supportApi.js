@@ -51,6 +51,14 @@ const supportApi = baseApi.injectEndpoints({
       },
       providesTags: ["fileClaim"],
     }),
+    releaseClaimPayout: builder.mutation({
+      query: (data) => ({
+        url: "/dashboard/release-claim-payout",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["fileClaim"],
+    }),
     executeClaimDecision: builder.mutation({
       query: (data) => ({
         url: "/dashboard/execute-claim-decision",
@@ -99,6 +107,7 @@ export const {
   useAddClaimAdminNoteMutation,
   useResolveAdminClaimMutation,
   useExecuteClaimDecisionMutation,
+  useReleaseClaimPayoutMutation,
   useGetClaimSettlementPreviewQuery,
   useUpdateClaimedStatusMutation,
   usePenaltyCostMutation,

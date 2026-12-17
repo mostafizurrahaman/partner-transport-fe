@@ -9,7 +9,7 @@ import PenaltyModal from '../../Components/PenaltyModal'
 import ComplainDetailsModal from '../../Components/ComplainDetailsModal'
 import ClaimResolutionModal from '../../Components/ClaimResolutionModal'
 import { CLAIM_TYPES } from '../../Components/ClaimFilingModal'
-import { useExecuteClaimDecisionMutation, useGetAllFileClaimQuery, useUpdateClaimedStatusMutation } from '../../redux/api/supportApi'
+import { useExecuteClaimDecisionMutation, useGetAllFileClaimQuery, useReleaseClaimPayoutMutation, useUpdateClaimedStatusMutation } from '../../redux/api/supportApi'
 import { imageUrl, getFullImageUrl } from '../../redux/api/baseApi'
 import { toast } from 'sonner'
 import Loading from '../../Components/Loading/Loading'
@@ -29,6 +29,7 @@ const FileClaim = () => {
   const [selectedClaimForResolve, setSelectedClaimForResolve] = useState(null)
   const [serviceId, setServiceId] = useState(null)
   const [executeClaimDecision, { isLoading: executing }] = useExecuteClaimDecisionMutation()
+  const [releaseClaimPayout, { isLoading: releasing }] = useReleaseClaimPayoutMutation()
 
   // API Call with filters
   const { data: getAllFileClaim, isLoading } = useGetAllFileClaimQuery({
@@ -329,6 +330,31 @@ const FileClaim = () => {
               </Popconfirm>
             )
           )}
+
+          {/* Pay the receiver's remaining payment of a decided claim (old claims, or a payout that was held) */}
+          {(record.finalDecision?.executed || ['NO_ACTION', 'DISMISSED'].includes(record.finalDecision?.resolutionType)) &&
+            ['resolved', 'rejected'].includes(record.status) &&
+            record.finalDecision?.payoutStatus !== 'released' && (
+              <Popconfirm
+                title="Pay the remaining payment now?"
+                description="Sends the receiver's remaining payment (after any deduction) to their bank. Nothing is sent if it was already paid."
+                okText="Yes, pay"
+                cancelText="Cancel"
+                onConfirm={async () => {
+                  try {
+                    const res = await releaseClaimPayout({ claimId: record.complainId }).unwrap()
+                    const out = res?.data
+                    if (out?.released) toast.success(`Paid ${Number(out.amount).toFixed(2)} USD to the receiver.`)
+                    else if (['already-paid', 'nothing-to-pay'].includes(out?.reason)) toast.success('Already paid, nothing left to send.')
+                    else toast.warning(`Payment is held: ${out?.reason || 'unknown reason'}`, { duration: 10000 })
+                  } catch (err) {
+                    toast.error(err?.data?.message || 'Failed to release payout')
+                  }
+                }}
+              >
+                <Button size="small" loading={releasing}>Release payout</Button>
+              </Popconfirm>
+            )}
 
           {/* Penalty: manual only when the decision is not already a penalty (avoids double deduction) */}
           {!record.finalDecision?.executed && record.finalDecision?.resolutionType !== 'PENALTY_APPLIED' && (
